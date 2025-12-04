@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>¿Me das otra oportunidad?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #ffe4ec, #ffd6a5, #ffecd2);
+      overflow: hidden;
+      animation: fondo 8s infinite alternate;
+    }
+
+    @keyframes fondo {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 50% 50%; }
+      100% { background-position: 100% 0%; }
+    }
+
+    .card {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      text-align: center;
+      position: relative;
+      max-width: 420px;
+      width: 90%;
+      animation: aparecer 0.6s ease-out;
+    }
+
+    @keyframes aparecer {
+      from {
+        transform: translateY(40px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    .frase {
+      font-weight: bold;
+      color: #d81b60;
+      margin-bottom: 18px;
+    }
+
+    .pregunta {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 22px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 70px;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 10px 25px;
+      font-size: 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.18);
+    }
+
+    #yesBtn {
+      background-color: #ff4b7d;
+      color: white;
+      margin-right: 10px;
+      box-shadow: 0 5px 12px rgba(255,75,125,0.4);
+    }
+
+    #yesBtn:hover {
+      background-color: #ff2f67;
+    }
+
+    #noBtn {
+      background-color: #e0e0e0;
+      position: absolute;
+      right: 0;
+      top: 15px;
+    }
+
+    #mensajeFinal {
+      margin-top: 22px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #d81b60;
+      min-height: 24px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+
+    #mensajeFinal.mostrar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .corazon {
+      position: fixed;
+      font-size: 22px;
+      pointer-events: none;
+      animation: subir 1.6s ease-out forwards;
+      z-index: 999;
+    }
+
+    @keyframes subir {
+      from {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-120px) scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    .nota {
+      font-size: 12px;
+      color: #777;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #avanzarBtn {
+      margin-top: 10px;
+      background-color: #ff4b7d;
+      color: white;
+      box-shadow: 0 5px 12px rgba(255,75,125,0.4);
+    }
+
+    #avanzarBtn:hover {
+      background-color: #ff2f67;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- PRIMERA PANTALLA: disculpa + niña de mis ojos + botón avanzar -->
+    <div id="intro">
+      <h1>Antes que nada… 💭</h1>
+      <p>Anahi, perdón por mis errores y por todo lo que pudo haberte lastimado.</p>
+      <p class="frase">Pase lo que pase, siempre serás la niña de mis ojos. 💖</p>
+      <button id="avanzarBtn">Continuar 💌</button>
+    </div>
+
+    <!-- SEGUNDA PANTALLA: pregunta + opciones -->
+    <div id="seccionCita" class="hidden">
+      <p class="pregunta">¿Me darías la oportunidad de invitarte a una cita?</p>
+
+      <div class="buttons">
+        <button id="yesBtn">Sí, acepto 💕</button>
+        <button id="noBtn">No</button>
+      </div>
+
+      <div id="mensajeFinal"></div>
+      <div class="nota">(Pista: el “No” está nervioso y no se deja tocar…)</div>
+    </div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const mensajeFinal = document.getElementById("mensajeFinal");
+    const card = document.querySelector(".card");
+    const intro = document.getElementById("intro");
+    const seccionCita = document.getElementById("seccionCita");
+    const avanzarBtn = document.getElementById("avanzarBtn");
+
+    // Botón "Continuar" muestra la segunda sección
+    avanzarBtn.addEventListener("click", () => {
+      seccionCita.classList.remove("hidden");
+      avanzarBtn.disabled = true;
+      avanzarBtn.style.opacity = "0.4";
+    });
+
+    function moveNoButton() {
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const maxX = cardRect.width - btnRect.width - 10;
+      const maxY = 70 - btnRect.height;
+
+      let newX = Math.random() * maxX;
+      let newY = Math.random() * maxY;
+
+      noBtn.style.right = "auto";
+      noBtn.style.left = newX + "px";
+      noBtn.style.top = (15 + newY) + "px";
+    }
+
+    if (noBtn) {
+      noBtn.addEventListener("mouseenter", moveNoButton);
+      noBtn.addEventListener("mouseover", moveNoButton);
+      noBtn.addEventListener("focus", moveNoButton);
+    }
+
+    function lanzarCorazon(x, y) {
+      const corazon = document.createElement("div");
+      corazon.classList.add("corazon");
+      corazon.textContent = "❤️";
+      corazon.style.left = x + "px";
+      corazon.style.top = y + "px";
+
+      document.body.appendChild(corazon);
+
+      setTimeout(() => {
+        corazon.remove();
+      }, 1600);
+    }
+
+    if (yesBtn) {
+      yesBtn.addEventListener("click", (e) => {
+        mensajeFinal.textContent = "Gracias, Anahi. Este viernes paso por ti, solo ponte hermosa… siempre serás la niña de mis ojos ❤️";
+        mensajeFinal.classList.add("mostrar");
+
+        yesBtn.disabled = true;
+        noBtn.disabled = true;
+
+        for (let i = 0; i < 8; i++) {
+          const offsetX = (Math.random() - 0.5) * 120;
+          const offsetY = (Math.random() - 0.5) * 60;
+          lanzarCorazon(e.clientX + offsetX, e.clientY + offsetY);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
